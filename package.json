@@ -1,0 +1,15 @@
+{
+  "name": "procedural-animation-prototype",
+  "version": "1.0.0",
+  "description": "A prototype of procedural animation",
+  "license": "MIT",
+  "author": "LamestAmos",
+  "type": "module",
+  "main": "index.ts",
+  "scripts": {
+    "test": "echo \"Error: no test specified\" && exit 1"
+  },
+  "devDependencies": {
+    "typescript": "^6.0.2"
+  }
+}

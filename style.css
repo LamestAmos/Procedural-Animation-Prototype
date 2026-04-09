@@ -1,0 +1,17 @@
+* {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+}
+
+#canvas {
+  background-color: hsl(210, 20%, 20%);
+  border: 2px solid hsl(100, 0%, 80%);
+}
+body {
+  background-color: #777;
+  min-height: 100vh;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}

@@ -85,37 +85,78 @@ for (let i = 0; i < points.length; i++) {
     point.addFollower(nextPoint);
   }
 }
+
 const mouse = Vector.zeroVector();
 canvas.addEventListener("mousemove", (e) => {
   mouse.x = (e.offsetX * canvas.width) / canvasElementWidth;
   mouse.y = (e.offsetY * canvas.height) / canvasElementHeight;
 });
 
-const keyEvents: Record<string, () => void> = {
-  t: () => {
-    constraining = !constraining;
-  },
-  r: () => {
-    alwaysSnap = !alwaysSnap;
-  },
-  d: () => {
-    showDebugInfo = !showDebugInfo;
-  },
-  l: () => {
-    drawArms = !drawArms;
-  },
-  c: () => {
-    drawContraints = !drawContraints;
-  },
-};
+const keyEvents = new Map<string, () => void>([
+  [
+    "t",
+    () => {
+      constraining = !constraining;
+    },
+  ],
+  [
+    "r",
+    () => {
+      alwaysSnap = !alwaysSnap;
+    },
+  ],
+  [
+    "d",
+    () => {
+      showDebugInfo = !showDebugInfo;
+    },
+  ],
+  [
+    "l",
+    () => {
+      drawArms = !drawArms;
+    },
+  ],
+  [
+    "c",
+    () => {
+      drawContraints = !drawContraints;
+    },
+  ],
+]);
 
 window.addEventListener("keydown", (e) => {
   const keyPressed = e.key.toLowerCase();
-  if (Object.keys(keyEvents).includes(keyPressed)) {
-    const callback = keyEvents[keyPressed];
+  if (keyEvents.keys().toArray().includes(keyPressed)) {
+    const callback = keyEvents.get(keyPressed);
     callback && callback();
   }
 });
+
+const circularPath = MovementPath.circle(
+  new Vector(CANVAS_WIDTH / 2, CANVAS_HEIGHT / 2),
+  200,
+  400,
+);
+const ellipticalPath = MovementPath.ellipse(
+  new Vector(CANVAS_WIDTH / 2, CANVAS_HEIGHT / 2),
+  300,
+  200,
+  400,
+);
+const linearPath = MovementPath.line(
+  new Vector(1000, 200),
+  new Vector(300, 700),
+  200,
+);
+
+const easePath = MovementPath.ease(
+  new Vector(1000, 200),
+  new Vector(300, 700),
+  200,
+);
+
+const mousePath = new MovementPath(() => mouse);
 
 let lastTime = 0;
 function animate(timestamp: number) {
@@ -125,26 +166,7 @@ function animate(timestamp: number) {
   clearCanvas();
   resetContext();
 
-  const circularPath = MovementPath.circle(
-    new Vector(CANVAS_WIDTH / 2, CANVAS_HEIGHT / 2),
-    200,
-    400,
-  );
-  const ellipticalPath = MovementPath.ellipse(
-    new Vector(CANVAS_WIDTH / 2, CANVAS_HEIGHT / 2),
-    300,
-    200,
-    400,
-  );
-  const linearPath = MovementPath.line(
-    new Vector(1000, 200),
-    new Vector(300, 700),
-    100,
-  );
-
-  const mousePath = new MovementPath(() => mouse);
-
-  points[0]!.coordinates = mousePath.getPosition(timestamp);
+  points[0]!.coordinates = mousePath.getPosition(dt);
   points[0]!.update(constraining, alwaysSnap);
 
   points.forEach((point) => {
